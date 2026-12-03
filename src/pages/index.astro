@@ -1,102 +1,167 @@
 ---
 import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import IconRss from "@/assets/icons/IconRss.svg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Socials from "@/components/Socials.astro";
-import Card from "@/components/Card.astro";
-import LinkButton from "@/components/LinkButton.astro";
+import profileImage from "@/assets/images/profile-home.png";
 import { getSortedPosts } from "@/utils/getSortedPosts";
-import { useTranslations } from "@/i18n";
+import { getPostUrl } from "@/utils/getPostPaths";
 import config from "@/config";
 
-const { socials, posts: postsConfig } = config;
-
 const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
-
 const posts = await getCollection("posts");
-const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const featuredPosts = getSortedPosts(posts)
+  .filter(({ data }) => data.featured)
+  .slice(0, 3);
 const homePath = getRelativeLocaleUrl(locale, "");
 ---
 
-<Layout>
+<Layout
+  title="Assis Zang — Software Engineering & Technical Writing"
+  description="I'm Assis Zang, a software engineer and technical writer sharing insights on .NET, backend development, and software architecture."
+>
   <Header />
   <main
     id="main-content"
     data-layout="index"
     data-home-path={homePath}
-    class="app-layout my-1"
+    class="mx-auto w-full max-w-6xl px-4"
   >
-    <section id="hero" class="border-border border-b pt-8 pb-6">
-      <p>
-        Hi, I'm Assis Zang!
-      </p>
-      <br>
-      <p>
-        I’m a Software Engineer and Technical Writer turning complex systems into clear, actionable documentation and code.
-        Here you’ll find my latest technical articles, tutorials on .NET and backend development, and insights on software architecture.
-        Take a look at my work below, or feel free to reach out if you'd like to collaborate!
-      </p>
-      {
-        socials.length > 0 && (
-          <div class="mt-4 flex max-sm:flex-col sm:items-center">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">
-              {t.home.socialLinks}:
+    <section
+      id="hero"
+      class="border-border grid items-center gap-10 border-b py-12 sm:py-16 md:grid-cols-[1.2fr_0.8fr] md:gap-16 md:py-24"
+    >
+      <div class="order-1">
+        <p
+          class="border-border bg-muted/40 text-muted-foreground mb-5 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm"
+        >
+          <span class="bg-accent size-2 rounded-full"></span>
+          Software engineering & technical writing
+        </p>
+        <h1
+          class="max-w-3xl text-4xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-6xl"
+        >
+          Assis Zang
+        </h1>
+        <p class="text-muted-foreground mt-6 max-w-2xl text-lg leading-8">
+          Software engineer and technical writer.
+        </p>
+        <p class="text-muted-foreground mt-4 max-w-2xl leading-7">
+          I enjoy turning complex problems into clear solutions and sharing what
+          I learn along the way.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href={getRelativeLocaleUrl(locale, "posts")}
+            class="bg-accent text-accent-foreground inline-flex items-center gap-2 rounded-full px-5 py-3 font-medium transition-opacity hover:opacity-85"
+          >
+            Explore articles
+            <IconArrowRight class="size-4 rtl:-rotate-180" />
+          </a>
+          <a
+            href={getRelativeLocaleUrl(locale, "about")}
+            class="border-border hover:border-accent hover:text-accent inline-flex items-center gap-2 rounded-full border px-5 py-3 font-medium transition-colors"
+          >
+            About me
+          </a>
+        </div>
+
+        {
+          config.socials.length > 0 && (
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <span class="text-muted-foreground text-sm">
+                Find me around the web
+              </span>
+              <Socials />
             </div>
-            <Socials />
-          </div>
-        )
-      }
+          )
+        }
+      </div>
+
+      <div class="relative order-2 mx-auto w-full max-w-sm">
+        <div
+          aria-hidden="true"
+          class="bg-accent/10 absolute -inset-3 rotate-3 rounded-[2rem]"
+        >
+        </div>
+        <div
+          class="border-border bg-muted relative aspect-[4/5] overflow-hidden rounded-[1.5rem] border shadow-xl"
+        >
+          <Image
+            src={profileImage}
+            alt="Assis Zang"
+            class="h-full w-full object-cover object-[center_30%]"
+            widths={[320, 480, 640]}
+            sizes="(max-width: 768px) 80vw, 384px"
+            loading="eager"
+          />
+        </div>
+        <div
+          class="border-border bg-background absolute -bottom-5 -left-3 rounded-2xl border px-4 py-3 shadow-lg sm:-left-8"
+        >
+          <p class="text-muted-foreground text-xs">Writing about</p>
+          <p class="mt-1 text-sm font-semibold">.NET · Backend · APIs</p>
+        </div>
+      </div>
     </section>
 
     {
       featuredPosts.length > 0 && (
-        <section
-          id="featured"
-          class:list={[
-            "pt-12 pb-6",
-            { "border-border border-b": recentPosts.length > 0 },
-          ]}
-        >
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.featured}
-          </h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
+        <section id="featured" class="py-12 sm:py-16">
+          <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="text-accent mb-2 text-sm font-medium tracking-wide">
+                FROM THE BLOG
+              </p>
+              <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">
+                Featured articles
+              </h2>
+            </div>
+            <a
+              href={getRelativeLocaleUrl(locale, "posts")}
+              class="text-accent inline-flex items-center gap-1 font-medium hover:underline"
+            >
+              View all articles
+              <IconArrowRight class="size-4 rtl:-rotate-180" />
+            </a>
+          </div>
+
+          <ul class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {featuredPosts.map(({ id, data, filePath }) => (
+              <li>
+                <a
+                  href={getPostUrl(id, filePath, locale)}
+                  class="group border-border bg-muted/20 hover:border-accent/60 hover:bg-muted/40 flex h-full flex-col rounded-2xl border p-6 transition-colors"
+                >
+                  <div class="mb-5 flex flex-wrap gap-2">
+                    {data.tags.slice(0, 2).map(tag => (
+                      <span class="bg-accent/10 text-accent rounded-full px-3 py-1 text-xs font-medium">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                  <h3 class="group-hover:text-accent text-xl leading-snug font-semibold">
+                    {data.title}
+                  </h3>
+                  <p class="text-muted-foreground mt-3 flex-1 leading-7">
+                    {data.description}
+                  </p>
+                  <span class="text-accent mt-6 inline-flex items-center gap-2 text-sm font-medium">
+                    Read article
+                    <IconArrowRight class="size-4 transition-transform group-hover:translate-x-1 rtl:-rotate-180" />
+                  </span>
+                </a>
+              </li>
             ))}
           </ul>
         </section>
       )
     }
-
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.recentPosts}
-          </h2>
-          <ul>
-            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
-        </section>
-      )
-    }
-
-    <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-        {t.home.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
   </main>
   <Footer />
 </Layout>

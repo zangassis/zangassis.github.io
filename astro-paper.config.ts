@@ -3,8 +3,9 @@ import { defineAstroPaperConfig } from "./src/types/config";
 export default defineAstroPaperConfig({
   site: {
     url: "https://zangassis.github.io/",
-    title: "DotPaper",
-    description: "A minimal, responsive and SEO-friendly Astro blog theme.",
+    title: "Assis Zang",
+    description:
+      "Software engineering and technical writing focused on .NET, backend, and software architecture.",
     author: "Assis Zang",
     profile: "https://satna.ing",
     ogImage: "default-og.jpg",

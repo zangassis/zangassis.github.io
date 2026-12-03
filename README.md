@@ -1,6 +1,6 @@
-# DotPaper 📄
+# Assis Zang 📄
 
-DotPaper is my personal blog. A minimal, responsive, accessible and SEO-friendly blog built with Astro, focused on .NET, C#, and ASP.NET Core development.
+Assis Zang is my personal blog: a minimal, responsive, accessible, and SEO-friendly site built with Astro, focused on .NET, C#, and ASP.NET Core development.
 
 ## 🔥 Features
 
